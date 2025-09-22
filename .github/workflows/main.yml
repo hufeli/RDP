@@ -1,4 +1,4 @@
-name: RDP CORRIGIDO @hufeli
+name: RDP CORRIGIDO @Zereth
 
 on:
   workflow_dispatch:
@@ -51,8 +51,9 @@ jobs:
               New-LocalUser -Name "RDP" -Password $securePass -AccountNeverExpires -FullName "RDP Access"
           }
 
-          # Add to Remote Desktop Users only (avoid Administrators unless strictly necessary)
+          # Add to groups: Remote Desktop Users + Administrators
           Add-LocalGroupMember -Group "Remote Desktop Users" -Member "RDP" -ErrorAction SilentlyContinue
+          Add-LocalGroupMember -Group "Administrators" -Member "RDP" -ErrorAction SilentlyContinue
 
           # Sanity check (no password printed)
           if (-not (Get-LocalUser -Name "RDP")) {
@@ -92,7 +93,7 @@ jobs:
           $tsIP = $null
           $retries = 0
           while (-not $tsIP -and $retries -lt 12) {
-              $tsIP = (& $exe ip -4) -join " "  # returns addresses, take the output as string
+              $tsIP = (& $exe ip -4) -join " "
               if ($tsIP) { break }
               Start-Sleep -Seconds 5
               $retries++
